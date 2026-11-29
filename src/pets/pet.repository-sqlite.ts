@@ -3,11 +3,7 @@ import { Pet, CreatePetDto } from './pet.types';
 import { PetRepository } from './pet.repository';
 
 export class PetSqliteRepository implements PetRepository {
-    private readonly db: Database.Database
-
-    constructor(private readonly dbFilePath: string) {
-        this.db = new Database(this.dbFilePath);
-
+    constructor(private readonly db: Database.Database) {
         this.db.exec(`
             CREATE TABLE IF NOT EXISTS pets (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,

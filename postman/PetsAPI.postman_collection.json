@@ -306,6 +306,325 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "GET /sponsors",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response is an array of sponsors with a profile\", () => {",
+              "    const sponsors = pm.response.json();",
+              "    pm.expect(sponsors).to.be.an('array');",
+              "    sponsors.forEach(sponsor => {",
+              "        pm.expect(sponsor.sponsorProfile.newsletterSubscribed).to.be.a('boolean');",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3900/sponsors",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/sponsors/me/:id - exists",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Returns the sponsor's user and profile\", () => {",
+              "    const sponsor = pm.response.json();",
+              "    pm.expect(sponsor.id).to.eql(1);",
+              "    pm.expect(sponsor.sponsorProfile.userId).to.eql(1);",
+              "    pm.expect(sponsor.sponsorProfile.newsletterSubscribed).to.be.a('boolean');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3900/sponsors/me/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors",
+            "me",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/sponsors/me/:id - does NOT exist",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Returns a not found message\", () => {",
+              "    pm.expect(pm.response.json().message).to.eql('Sponsor profile cannot be found');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3900/sponsors/me/9999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors",
+            "me",
+            "9999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/sponsors/me/:id - Update a sponsor's profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Profile reflects the updated values\", () => {",
+              "    const profile = pm.response.json().sponsorProfile;",
+              "    pm.expect(profile.city).to.eql('Leeds');",
+              "    pm.expect(profile.newsletterSubscribed).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"city\": \"Leeds\", \"newsletterSubscribed\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3900/sponsors/me/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors",
+            "me",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/sponsors/me/:id - Update a sponsor's profile (INVALID data)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Returns validation issues\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.message).to.eql('Invalid request body');",
+              "    pm.expect(body.validation).to.be.an('array').that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"city\": \"\", \"newsletterSubscribed\": \"yes\", \"favouriteColour\": \"blue\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3900/sponsors/me/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors",
+            "me",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/sponsors/me/:id - Update a sponsor's profile (does NOT exist)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"city\": \"Leeds\", \"newsletterSubscribed\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3900/sponsors/me/9999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors",
+            "me",
+            "9999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/sponsors/:id - DELETE exists",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Returns an empty response\", () => {",
+              "    pm.expect(pm.response.text()).to.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3900/sponsors/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors",
+            "9999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "/sponsors/:id - DELETE does NOT exist",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Returns a not found message\", () => {",
+              "    pm.expect(pm.response.json().message).to.eql('Sponsor cannot be found with the specified ID');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3900/sponsors/9999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3900",
+          "path": [
+            "sponsors",
+            "9999"
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }
