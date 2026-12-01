@@ -30,11 +30,16 @@ export class AuthController {
             });
         }
 
-        const isAuthenticated = await this.authService.loginUser(validate.data);
-        if (!isAuthenticated) {
+        const token = await this.authService.loginUser(validate.data);
+        if (!token) {
             return res.status(401).send({ message: "Invalid email or password" });
         }
-        
-        return res.status(200).send({ message: "Login successful" });
+
+        return res.status(200).send({ message: "Login successful", token });
+    }
+
+    logout = (req: Request, res: Response) => {
+        this.authService.logoutUser(req.user!);
+        return res.status(200).send({ message: "Logout successful" });
     }
 }

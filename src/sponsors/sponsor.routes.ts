@@ -1,18 +1,20 @@
-import { Router } from 'express';
+import { RequestHandler, Router } from 'express';
 import { SponsorController } from './sponsor.controller';
 
 export function createSponsorRoutes(
     sponsorController: SponsorController,
+    authenticate: RequestHandler,
+    requireSponsor: RequestHandler,
+    requireAdmin: RequestHandler,
 ): Router {
     const router = Router();
 
-    router.get('/', sponsorController.getAllSponsors);
+    router.get('/', authenticate, requireAdmin, sponsorController.getAllSponsors);
 
-    // TODO: replace /me/:id with /me and use the current logged in user
-    router.get('/me/:id', sponsorController.getMySponsorProfile);
-    router.patch('/me/:id', sponsorController.updateMySponsorProfile);
+    router.get('/me', authenticate, requireSponsor, sponsorController.getMySponsorProfile);
+    router.patch('/me', authenticate, requireSponsor, sponsorController.updateMySponsorProfile);
     
-    router.delete('/:id', sponsorController.deleteSponsor);
+    router.delete('/:id', authenticate, requireAdmin, sponsorController.deleteSponsor);
 
     return router;
 }

@@ -10,8 +10,7 @@ export class SponsorController {
     };
 
     getMySponsorProfile = (req: Request, res: Response) => {
-        // TODO: replace req.params.id with the current logged in user
-        const sponsor = this.sponsorService.getSponsorProfile(Number(req.params.id));
+        const sponsor = this.sponsorService.getSponsorProfile(req.user!.id);
         if (!sponsor) {
             return res.status(404).send({
                 message: 'Sponsor profile cannot be found'
@@ -30,7 +29,7 @@ export class SponsorController {
             });
         }
 
-        const sponsor = this.sponsorService.updateSponsorProfile(Number(req.params.id), validate.data);
+        const sponsor = this.sponsorService.updateSponsorProfile(req.user!.id, validate.data);
         if (!sponsor) {
             return res.status(404).send({
                 message: 'Sponsor profile cannot be found'

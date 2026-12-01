@@ -12,10 +12,18 @@ import { PlainTextHasherStrategy } from './hashers/hasher.strategy-plaintext';
 import { AuthService } from './auth/auth.service';
 import { AuthController } from './auth/auth.controller';
 import { createAuthRoutes } from './auth/auth.routes';
+import { createAuthenticateMiddleware, createRequireRoleMiddleware } from './auth/auth.middleware';
+import { TokenBlocklist } from './auth/auth.blocklist';
+import { UserRole } from './users/user.schema';
 
 const app: Express = express();
 const port: number = 3900;
 const db = openDatabase('pets.sqlite3');
+
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) {
+    throw new Error('JWT_SECRET environment variable is required');
+}
 
 app.use(express.json());
 
@@ -31,12 +39,16 @@ const userRepository = new UserSqliteRepository(db);
 const sponsorRepository = new SponsorSqliteRepository(db);
 const sponsorService = new SponsorService(userRepository, sponsorRepository);
 const sponsorController = new SponsorController(sponsorService);
-app.use('/sponsors', createSponsorRoutes(sponsorController));
+const tokenBlocklist = new TokenBlocklist();
+const authenticate = createAuthenticateMiddleware(jwtSecret, tokenBlocklist);
+const requireSponsor = createRequireRoleMiddleware(UserRole.Sponsor);
+const requireAdmin = createRequireRoleMiddleware(UserRole.Admin);
+app.use('/sponsors', createSponsorRoutes(sponsorController, authenticate, requireSponsor, requireAdmin));
 
 const plainTextHasher = new PlainTextHasherStrategy();
-const authService = new AuthService(userRepository, sponsorRepository, plainTextHasher);
+const authService = new AuthService(userRepository, sponsorRepository, plainTextHasher, jwtSecret, tokenBlocklist);
 const authController = new AuthController(authService);
-app.use('/auth', createAuthRoutes(authController));
+app.use('/auth', createAuthRoutes(authController, authenticate));
 
 app.listen(port, () => {
     console.log(`Listening on http://localhost:${port}`);
