@@ -8,6 +8,10 @@ import { SponsorSqliteRepository } from './sponsors/sponsor.repository-sqlite';
 import { SponsorService } from './sponsors/sponsor.service';
 import { SponsorController } from './sponsors/sponsor.controller';
 import { createSponsorRoutes } from './sponsors/sponsor.routes';
+import { PlainTextHasherStrategy } from './hashers/hasher.strategy-plaintext';
+import { AuthService } from './auth/auth.service';
+import { AuthController } from './auth/auth.controller';
+import { createAuthRoutes } from './auth/auth.routes';
 
 const app: Express = express();
 const port: number = 3900;
@@ -29,17 +33,10 @@ const sponsorService = new SponsorService(userRepository, sponsorRepository);
 const sponsorController = new SponsorController(sponsorService);
 app.use('/sponsors', createSponsorRoutes(sponsorController));
 
-// TODO: Temporary data for testing; remove later
-if (userRepository.findById(1) == undefined) {
-    db.exec(`INSERT INTO users (id, name, email, passwordHash, role)
-        VALUES (1, 'Ad Min', 'admin@example.com', 'hashedpassword', 'admin')`);
-}
-if (userRepository.findById(2) == undefined) {
-    db.exec(`INSERT INTO users (id, name, email, passwordHash, role)
-        VALUES (2, 'Spon Sor', 'sponsor@example.com', 'hashedpassword', 'sponsor')`);
-    db.exec(`INSERT INTO sponsor_profiles (userId, city, newsletterSubscribed)
-        VALUES (2, 'Stoke-on-Trent', 1)`);
-}
+const plainTextHasher = new PlainTextHasherStrategy();
+const authService = new AuthService(userRepository, sponsorRepository, plainTextHasher);
+const authController = new AuthController(authService);
+app.use('/auth', createAuthRoutes(authController));
 
 app.listen(port, () => {
     console.log(`Listening on http://localhost:${port}`);
